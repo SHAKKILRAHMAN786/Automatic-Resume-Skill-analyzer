@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<h2>📊 Analytics Dashboard</h2>
+<hr>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card shadow">
+      <div class="card-body text-center">
+        <h5>Total Resumes</h5>
+        <h2>{{ total_resumes }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow">
+      <div class="card-body text-center">
+        <h5>Total Job Roles</h5>
+        <h2>{{ total_roles }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow mt-4">
+  <div class="card-body">
+    <h5>🕒 Recent Resume Uploads</h5>
+    <ul class="list-group">
+      {% for r in recent_resumes %}
+        <li class="list-group-item">
+          {{ r.user.username }} - {{ r.uploaded_at }}
+        </li>
+      {% empty %}
+        <li class="list-group-item">No resumes uploaded yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

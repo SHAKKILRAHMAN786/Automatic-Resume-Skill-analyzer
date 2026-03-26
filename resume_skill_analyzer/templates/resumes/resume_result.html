@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Resume Result{% endblock %}
+
+{% block content %}
+
+<div class="row">
+  <div class="col-md-5">
+    <div class="card shadow mb-3">
+      <div class="card-body">
+        <h4>✅ Skills Detected</h4>
+        <hr>
+
+        {% if skills_found %}
+          {% for category, skills in skills_found.items %}
+            <h6 class="mt-3">{{ category }}</h6>
+            <ul>
+              {% for skill in skills %}
+                <li>{{ skill|title }}</li>
+              {% endfor %}
+            </ul>
+          {% endfor %}
+        {% else %}
+          <p class="text-danger">No skills detected from resume.</p>
+        {% endif %}
+
+        <a href="{% url 'upload_resume' %}" class="btn btn-primary mt-3 w-100">
+          Upload Another Resume
+        </a>
+        <a href="{% url 'skill_gap' resume.id %}" class="btn btn-warning mt-2 w-100">
+            Skill Gap Analysis
+        </a>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card shadow">
+      <div class="card-body">
+        <h4>📄 Extracted Resume Text</h4>
+        <hr>
+        <pre style="white-space: pre-wrap;">{{ resume.extracted_text }}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

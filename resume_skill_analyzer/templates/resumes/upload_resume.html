@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Upload Resume{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+
+    <div class="card shadow">
+      <div class="card-body">
+        <h3 class="text-center mb-4">Upload Resume</h3>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-danger">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label">Upload Resume (PDF / DOCX)</label>
+            <input type="file" name="resume" class="form-control" required>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100">
+            Upload & Extract Text
+          </button>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

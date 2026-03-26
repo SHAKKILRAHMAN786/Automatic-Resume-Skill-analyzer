@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1 class="mt-5">Automatic Resume Skill Analyzer</h1>
+    <p class="lead mt-3">
+        Upload your resume, analyze skills, and get job-based recommendations.
+    </p>
+
+    {% if not user.is_authenticated %}
+        <a href="/login/" class="btn btn-primary me-2">Login</a>
+        <a href="/register/" class="btn btn-success">Register</a>
+    {% endif %}
+</div>
+{% endblock %}

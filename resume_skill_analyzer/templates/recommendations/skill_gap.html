@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Skill Gap Analysis{% endblock %}
+
+{% block content %}
+<div class="card shadow">
+  <div class="card-body">
+    <h3>Skill Gap Analysis + Recommendations</h3>
+    <hr>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="row g-2">
+        <div class="col-md-8">
+          <select class="form-select" name="role" required>
+            <option value="">-- Select Job Role --</option>
+            {% for role in job_roles %}
+              <option value="{{ role.id }}"
+                {% if selected_role and selected_role.id == role.id %}selected{% endif %}>
+                {{ role.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-primary w-100">Analyze</button>
+        </div>
+      </div>
+    </form>
+
+    {% if selected_role %}
+    <div class="mt-4">
+      <h5>Selected Role: {{ selected_role.name }}</h5>
+
+      <div class="alert alert-info mt-3">
+        <b>Skill Match Percentage:</b> {{ match_percent }}%
+      </div>
+
+      <!-- Chart -->
+      <div class="card shadow mb-3">
+        <div class="card-body">
+          <h5>📊 Skill Match Chart</h5>
+          <canvas id="skillChart"></canvas>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card border-success mb-3">
+            <div class="card-body">
+              <h5 class="text-success">✅ Matched Skills</h5>
+              <ul>
+                {% for s in matched %}
+                  <li>{{ s|title }}</li>
+                {% empty %}
+                  <li>No matched skills</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="col-md-6">
+          <div class="card border-danger mb-3">
+            <div class="card-body">
+              <h5 class="text-danger">❌ Missing Skills</h5>
+              <ul>
+                {% for s in missing %}
+                  <li>{{ s|title }}</li>
+                {% empty %}
+                  <li>No missing skills</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card shadow mb-3">
+        <div class="card-body">
+          <h4>🎯 Recommended Skills to Learn</h4>
+          <hr>
+          {% if recommended_skills %}
+            <ul>
+              {% for s in recommended_skills %}
+                <li><b>{{ s|title }}</b> - Needed for {{ selected_role.name }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-success">No recommendations. You are already matched!</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Learning Resources -->
+      <div class="card shadow">
+        <div class="card-body">
+          <h4>📚 Learning Resources</h4>
+          <hr>
+
+          {% if resources %}
+            <ul class="list-group">
+              {% for r in resources %}
+                <li class="list-group-item">
+                  <b>{{ r.skill|title }}</b> - {{ r.title }}
+                  <span class="badge bg-secondary">{{ r.difficulty }}</span>
+                  <br>
+                  <a href="{{ r.link }}" target="_blank">{{ r.link }}</a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p>No learning resources available. Admin can add them.</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="mt-3">
+        <a href="{% url 'download_csv' resume.id selected_role.id %}" class="btn btn-success me-2">
+            Download CSV Report
+        </a>
+        <a href="{% url 'download_pdf' resume.id selected_role.id %}" class="btn btn-danger">
+            Download PDF Report
+        </a>
+        </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ChartJS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% if selected_role %}
+<script>
+  const ctx = document.getElementById('skillChart');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Matched Skills', 'Missing Skills'],
+      datasets: [{
+        label: 'Count',
+        data: [{{ matched|length }}, {{ missing|length }}],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+
+{% endblock %}
